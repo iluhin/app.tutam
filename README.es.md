@@ -2,9 +2,11 @@
 
 <div align="center">
 
-<img src="cover.jpg" alt="ГдеСвои — chats de las ciudades de Rusia" title="ГдеСвои — chats de las ciudades de Rusia">
+<img src="cover.jpg" alt="Tutam — chats de las ciudades de Rusia" title="Tutam — chats de las ciudades de Rusia">
 
-# ГдеСвои
+# Tutam
+
+*Lejos solo en el mapa.* Antes se llamaba GdeSvoi.
 
 **El chat de tu ciudad.** Habla con quienes viven cerca: noticias del barrio,
 consejos, «dónde comprar», «alguien ha visto» y conversaciones cotidianas, en

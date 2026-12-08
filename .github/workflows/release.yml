@@ -1,10 +1,10 @@
-# Публикация выпуска «ГдеСвои».
+# Публикация выпуска «Тутам».
 #
 # Два способа:
 #
 # 1. Сам: новый файл releases/vX.Y.Z.md в ветке main → выпуск создаётся
 #    автоматически. Заголовок — первая строка заметки (без «# »), файл —
-#    apk/gdesvoi-X.Y.apk из репозитория, а если его нет — с сайта
+#    apk/tutam-X.Y.apk (или прежний apk/gdesvoi-X.Y.apk) из репозитория, а если его нет — с сайта
 #    (update.php?a=download), если сайт отдаёт ту же версию.
 #
 # 2. Вручную: Actions → «Публикация выпуска» → Run workflow (все параметры
@@ -28,7 +28,7 @@ on:
         required: false
         default: ''
       file:
-        description: 'Или файл из репозитория, например apk/gdesvoi-1.0.apk'
+        description: 'Или файл из репозитория, например apk/tutam-3.1.apk'
         required: false
         default: ''
       sha256:
@@ -72,15 +72,17 @@ jobs:
             TAG=$(basename "$f" .md)
             if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG уже есть"; continue; fi
             VER=${TAG#v}; VER=${VER%.0}
-            TITLE="ГдеСвои $(head -n1 "$f" | sed 's/^# *//')"
+            TITLE="Тутам $(head -n1 "$f" | sed 's/^# *//')"
             tail -n +3 "$f" > notes.md
             FILES=""
-            if [ -f "apk/gdesvoi-$VER.apk" ]; then
+            if [ -f "apk/tutam-$VER.apk" ]; then
+              FILES="apk/tutam-$VER.apk"
+            elif [ -f "apk/gdesvoi-$VER.apk" ]; then
               FILES="apk/gdesvoi-$VER.apk"
             else
               HAVE=$(curl -fsSL "$SITE/update.php?a=check&code=0" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("versionName",""))' || true)
               if [ "$HAVE" = "$VER" ]; then
-                curl -fsSL -o "gdesvoi-$VER.apk" "$SITE/update.php?a=download" && head -c 2 "gdesvoi-$VER.apk" | grep -q '^PK' && FILES="gdesvoi-$VER.apk"
+                curl -fsSL -o "tutam-$VER.apk" "$SITE/update.php?a=download" && head -c 2 "tutam-$VER.apk" | grep -q '^PK' && FILES="tutam-$VER.apk"
               fi
             fi
             LATEST=false; [ "$f" = "$(ls releases/v*.md | sort -V | tail -n1)" ] && LATEST=true
@@ -129,12 +131,12 @@ jobs:
             echo "Сайт отдаёт другую версию — сначала выложите $VERSION, потом публикуйте выпуск."
             exit 1
           fi
-          curl -fsSL -o "dist/gdesvoi-$VERSION.apk" "$SITE/update.php?a=download"
-          ls -l "dist/gdesvoi-$VERSION.apk"
+          curl -fsSL -o "dist/tutam-$VERSION.apk" "$SITE/update.php?a=download"
+          ls -l "dist/tutam-$VERSION.apk"
           # APK — это zip-архив: проверяем подпись «PK» в начале файла.
-          head -c 2 "dist/gdesvoi-$VERSION.apk" | grep -q '^PK' \
+          head -c 2 "dist/tutam-$VERSION.apk" | grep -q '^PK' \
             || { echo "скачалось не то: это не пакет"; exit 1; }
-          GOT_SHA=$(sha256sum "dist/gdesvoi-$VERSION.apk" | cut -d' ' -f1)
+          GOT_SHA=$(sha256sum "dist/tutam-$VERSION.apk" | cut -d' ' -f1)
           echo "контрольная сумма: $GOT_SHA"
           if [ -n "$WANT_SHA" ] && [ "$GOT_SHA" != "$WANT_SHA" ]; then
             echo "Сайт отдал не тот файл — ожидалась сумма $WANT_SHA."
@@ -175,7 +177,7 @@ jobs:
             gh release delete "$TAG" --yes --cleanup-tag
           fi
           FILES=""
-          [ -n "$VERSION" ] && FILES="dist/gdesvoi-$VERSION.apk"
+          [ -n "$VERSION" ] && FILES="dist/tutam-$VERSION.apk"
           [ -n "$FILE" ] && FILES="$FILES dist/$(basename "$FILE")"
           gh release create "$TAG" $FILES \
             --title "$TITLE" \

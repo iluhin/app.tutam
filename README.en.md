@@ -2,9 +2,11 @@
 
 <div align="center">
 
-<img src="cover.jpg" alt="ГдеСвои — city chats across Russia" title="ГдеСвои — city chats across Russia">
+<img src="cover.jpg" alt="Tutam — city chats across Russia" title="Tutam — city chats across Russia">
 
-# ГдеСвои
+# Tutam
+
+*Far away only on the map.* Formerly known as GdeSvoi.
 
 **Your city's chat.** Talk to people who live nearby: neighborhood news, tips,
 “where to buy,” “has anyone seen,” and everyday conversation — in your city's
