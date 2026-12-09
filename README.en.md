@@ -7,6 +7,7 @@
 # Tutam
 
 *Far away only on the map.* Formerly known as GdeSvoi.
+The Android app is `com.iluhin.tutam` since 3.1 and installs as a new app.
 
 **Your city's chat.** Talk to people who live nearby: neighborhood news, tips,
 “where to buy,” “has anyone seen,” and everyday conversation — in your city's
