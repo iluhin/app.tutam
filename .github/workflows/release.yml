@@ -35,6 +35,11 @@ on:
         description: 'Контрольная сумма ожидаемого APK (необязательно)'
         required: false
         default: ''
+      update:
+        description: 'Обновить заметку и файл у существующего выпуска (тег и загрузки сохраняются)'
+        type: boolean
+        required: false
+        default: false
       recreate:
         description: 'Пересоздать выпуск, если он уже есть'
         type: boolean
@@ -163,7 +168,18 @@ jobs:
           FILE: ${{ inputs.file }}
           LATEST: ${{ inputs.latest }}
           RECREATE: ${{ inputs.recreate }}
+          UPDATE: ${{ inputs.update }}
         run: |
+          FILES=""
+          [ -n "$VERSION" ] && FILES="dist/tutam-$VERSION.apk"
+          [ -n "$FILE" ] && FILES="$FILES dist/$(basename "$FILE")"
+          if [ "$UPDATE" = "true" ]; then
+            gh release view "$TAG" >/dev/null 2>&1 || { echo "выпуска $TAG нет — обновлять нечего"; exit 1; }
+            gh release edit "$TAG" --title "$TITLE" --notes-file dist/notes.md
+            [ -n "$FILES" ] && gh release upload "$TAG" $FILES --clobber
+            echo "выпуск $TAG обновлён"
+            exit 0
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             if [ "$RECREATE" != "true" ]; then
               echo "выпуск $TAG уже есть — пропускаю"
@@ -176,9 +192,6 @@ jobs:
             echo "пересоздаю $TAG"
             gh release delete "$TAG" --yes --cleanup-tag
           fi
-          FILES=""
-          [ -n "$VERSION" ] && FILES="dist/tutam-$VERSION.apk"
-          [ -n "$FILE" ] && FILES="$FILES dist/$(basename "$FILE")"
           gh release create "$TAG" $FILES \
             --title "$TITLE" \
             --notes-file dist/notes.md \
